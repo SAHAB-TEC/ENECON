@@ -17,7 +17,7 @@
                 <attribute name="statusbar_visible">draft,ongoing,stopped,suspended,closed,completed</attribute>
                 <attribute name="options">{'clickable': 0}</attribute>
             </xpath>
-            <xpath expr="//form/sheet/widget[@name='web_ribbon'][@title='جاري']" position="before">
+            <xpath expr="//form/sheet/widget[@name='web_ribbon'][2]" position="before">
                 <widget name="web_ribbon" title="مسودة" bg_color="text-bg-secondary"
                         invisible="state != 'draft' or not active"/>
             </xpath>
