@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_enecon_project_start" model="res.groups">
+        <field name="name">Start Construction Project</field>
+        <field name="category_id" ref="sdlc_construction_management.module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('sdlc_construction_management.group_construction_user'))]"/>
+    </record>
+    <record id="group_enecon_project_close" model="res.groups">
+        <field name="name">Close Construction Project</field>
+        <field name="category_id" ref="sdlc_construction_management.module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('sdlc_construction_management.group_construction_user'))]"/>
+    </record>
+    <record id="sdlc_construction_management.group_construction_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_enecon_project_start')), (4, ref('group_enecon_project_close'))]"/>
+    </record>
+</odoo>

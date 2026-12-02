@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_construction_project_form_enecon_extensions" model="ir.ui.view">
+        <field name="name">construction.project.form.enecon.extensions</field>
+        <field name="model">construction.project</field>
+        <field name="inherit_id" ref="sdlc_construction_management.view_construction_project_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header/field[@name='state']" position="before">
+                <button name="action_set_ongoing" type="object" string="بدء (جاري)"
+                        class="oe_highlight" invisible="state != 'draft'"
+                        groups="rgb_enecon_project_extensions.group_enecon_project_start"/>
+                <button name="action_set_closed" type="object" string="إغلاق (مغلق)"
+                        invisible="state in ('draft', 'closed', 'completed')"
+                        groups="rgb_enecon_project_extensions.group_enecon_project_close"/>
+            </xpath>
+            <xpath expr="//form/header/field[@name='state']" position="attributes">
+                <attribute name="statusbar_visible">draft,ongoing,stopped,suspended,closed,completed</attribute>
+                <attribute name="options">{'clickable': 0}</attribute>
+            </xpath>
+            <xpath expr="//form/sheet/widget[@name='web_ribbon'][@title='جاري']" position="before">
+                <widget name="web_ribbon" title="مسودة" bg_color="text-bg-secondary"
+                        invisible="state != 'draft' or not active"/>
+            </xpath>
+            <xpath expr="//form/sheet/group/group/field[@name='company_id']" position="after">
+                <field name="analytic_account_id" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//form/sheet/group/group/field[@name='company_id']" position="attributes">
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_construction_project_search_enecon_extensions" model="ir.ui.view">
+        <field name="name">construction.project.search.enecon.extensions</field>
+        <field name="model">construction.project</field>
+        <field name="inherit_id" ref="sdlc_construction_management.view_construction_project_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='state']" position="before">
+                <field name="company_id" groups="base.group_multi_company"/>
+            </xpath>
+            <xpath expr="//filter[@name='ongoing']" position="before">
+                <filter name="draft" string="مسودة" domain="[('state', '=', 'draft')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_warehouse']" position="after">
+                <filter name="group_company" string="Company"
+                        context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_construction_project_list_enecon_extensions" model="ir.ui.view">
+        <field name="name">construction.project.list.enecon.extensions</field>
+        <field name="model">construction.project</field>
+        <field name="inherit_id" ref="sdlc_construction_management.view_construction_project_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='stage_id']" position="after">
+                <field name="company_id" optional="show" groups="base.group_multi_company"/>
+            </xpath>
+            <xpath expr="//list/field[@name='state']" position="attributes">
+                <attribute name="decoration-muted">state == 'draft'</attribute>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_construction_project_kanban_enecon_extensions" model="ir.ui.view">
+        <field name="name">construction.project.kanban.enecon.extensions</field>
+        <field name="model">construction.project</field>
+        <field name="inherit_id" ref="sdlc_construction_management.view_construction_project_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state'][@widget='badge']" position="attributes">
+                <attribute name="decoration-muted">state == 'draft'</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
