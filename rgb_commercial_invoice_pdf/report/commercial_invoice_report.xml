@@ -30,6 +30,7 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="v" t-value="commercial_values[o.id]"/>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
                 <div class="page" style="font-family:DejaVu Sans, sans-serif; font-size:11px; color:#141414; padding:2px 0;">
                     <style type="text/css">
                         .enecon-ci td {padding:4px 7px;vertical-align:middle;}
@@ -148,6 +149,7 @@
                             <div><strong>SWIFT: </strong><span t-esc="v['bank_swift']"/></div>
                         </div>
                     </div>
+                </div>
                 </div>
             </t>
         </t>
