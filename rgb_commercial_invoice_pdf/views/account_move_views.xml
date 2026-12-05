@@ -9,25 +9,38 @@
                 <page name="enecon_commercial_invoice" string="Commercial Invoice PDF"
                       invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
                     <group>
-                        <group string="Reference and project">
+                        <group string="References and project">
                             <field name="commercial_reference"/>
-                            <field name="commercial_project_name"/>
-                            <field name="commercial_project_number"/>
                             <field name="contract_id" readonly="1"/>
-                            <field name="commercial_contract_value_override"/>
+                            <field name="commercial_contract_project_id" readonly="1"/>
+                            <field name="commercial_project_id"
+                                   domain="[('company_id', 'in', [False, company_id])]"
+                                   options="{'no_create': True}"/>
+                            <field name="commercial_project_name"
+                                   string="Legacy Project Name (fallback)"/>
+                            <field name="commercial_project_number"
+                                   string="Legacy Project Number (fallback)"/>
+                            <field name="commercial_contract_value_override"
+                                   invisible="contract_id"/>
                         </group>
-                        <group string="Settlement">
+                        <group string="Payment and authorization">
                             <field name="commercial_lyd_percentage"/>
                             <field name="commercial_usd_exchange_rate"/>
-                            <field name="commercial_signatory_name"/>
-                            <field name="commercial_signatory_title"/>
+                            <field name="commercial_signatory_user_id" groups="account.group_account_manager"/>
+                            <field name="commercial_posted_by_id" readonly="1"/>
+                            <field name="commercial_posted_at" readonly="1"/>
                         </group>
                     </group>
                     <div class="text-muted">
-                        Contract product rows come from contract lines. Period product rows
-                        come directly from this invoice's lines. No product-specific
-                        mobilization or construction values need to be entered here.
-                        If an invoice has LYD/USD payment currency splits, those percentages\n                        override the percentage entered in this tab.\n                        The commercial report does not change accounting entries.
+                        The linked contract's explicitly chosen Construction Project
+                        takes precedence. For invoices without a contract project,
+                        select a direct project or use legacy descriptions.
+                        Contract and invoice products are read from their own lines.
+                        If payment currency splits exist, those percentages override
+                        the percentage on this tab.
+                        The posting user is captured only for newly posted invoices;
+                        an authorized signatory must be explicitly selected.
+                        Commercial printing does not modify accounting entries.
                     </div>
                 </page>
             </xpath>

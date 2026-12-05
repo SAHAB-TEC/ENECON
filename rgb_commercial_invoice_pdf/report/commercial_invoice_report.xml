@@ -77,8 +77,8 @@
                             <table style="margin-top:42px;margin-bottom:36px;">
                                 <colgroup><col style="width:50%;"/><col style="width:50%;"/></colgroup>
                                 <tr>
-                                    <td class="en bold" style="font-size:12px;"><span t-esc="v['recipient']"/></td>
-                                    <td class="ar bold" style="font-size:12px;"><span>الإخوة / </span><span t-esc="v['recipient']"/></td>
+                                    <td class="en bold" style="font-size:12px;"><span t-esc="v['recipient_en']"/></td>
+                                    <td class="ar bold" style="font-size:12px;"><span>الإخوة / </span><span t-esc="v['recipient_ar']"/></td>
                                 </tr>
                                 <tr>
                                     <td class="en bold">Finance Dept.</td>
@@ -99,11 +99,11 @@
                                 <colgroup><col style="width:50%;"/><col style="width:50%;"/></colgroup>
                                 <tr>
                                     <td class="en bold">Project : <span t-esc="v['project']"/></td>
-                                    <td class="ar bold">المشروع : <span t-esc="v['project']"/></td>
+                                    <td class="ar bold">المشروع : <span t-esc="v['project_ar']"/></td>
                                 </tr>
                                 <tr>
-                                    <td class="en">Project No. / Price List : <span t-esc="v['project_no']"/></td>
-                                    <td class="ar">رقم المشروع / قائمة الأسعار : <span t-esc="v['project_no']"/></td>
+                                    <td class="en">Project No. / Price List : <span t-esc="v['project_reference_display']"/></td>
+                                    <td class="ar">رقم المشروع / قائمة الأسعار : <span t-esc="v['project_reference_display']"/></td>
                                 </tr>
                                 <tr>
                                     <td class="en">Contract No. : <span t-esc="v['contract_no']"/></td>
@@ -199,17 +199,29 @@
                                 </tr>
                             </table>
 
-                            <div class="bank-block">
-                                <div t-if="v['bank_holder']"><strong>Beneficiary name : </strong><span t-esc="v['bank_holder']"/></div>
-                                <div t-if="v['bank_iban']"><strong>IBAN : </strong><span t-esc="v['bank_iban']"/></div>
-                                <div t-if="v['bank_account']"><strong>Account number : </strong><span t-esc="v['bank_account']"/></div>
-                                <div t-if="v['bank_name']"><strong>Bank name : </strong><span t-esc="v['bank_name']"/></div>
-                                <div t-if="v['bank_swift']"><strong>SWIFT : </strong><span t-esc="v['bank_swift']"/></div>
-                            </div>
-                            <div class="signature" t-if="v['signatory_name'] or v['signatory_title']">
-                                <div class="en"><span t-esc="v['signatory_name']"/></div>
-                                <div class="en"><span t-esc="v['signatory_title']"/></div>
-                            </div>
+                            <table style="margin-top:19px;page-break-inside:avoid;">
+                                <colgroup><col style="width:44%;"/><col style="width:56%;"/></colgroup>
+                                <tr>
+                                    <td style="vertical-align:bottom;">
+                                        <div class="signature" t-if="v['signatory_name']">
+                                            <div class="en bold"><span t-esc="v['signatory_label']"/></div>
+                                            <div class="en bold"><span t-esc="v['signatory_name']"/></div>
+                                            <div class="en" t-if="v['signatory_title']">
+                                                <span t-esc="v['signatory_title']"/>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="vertical-align:bottom;">
+                                        <div class="bank-block">
+                                            <div t-if="v['bank_holder']"><strong>Beneficiary name : </strong><span t-esc="v['bank_holder']"/></div>
+                                            <div t-if="v['bank_iban']"><strong>IBAN : </strong><span t-esc="v['bank_iban']"/></div>
+                                            <div t-if="v['bank_account']"><strong>Account number : </strong><span t-esc="v['bank_account']"/></div>
+                                            <div t-if="v['bank_name']"><strong>Bank name : </strong><span t-esc="v['bank_name']"/></div>
+                                            <div t-if="v['bank_swift']"><strong>SWIFT : </strong><span t-esc="v['bank_swift']"/></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
                     </div>
                 </div>

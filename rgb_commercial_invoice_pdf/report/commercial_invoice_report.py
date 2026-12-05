@@ -38,6 +38,47 @@ class ReportCommercialInvoice(models.AbstractModel):
             return amount * override_rate
         return currency._convert(amount, lyd, move.company_id, date)
 
+    @staticmethod
+    def _project_labels(move, contract):
+        """Use explicit relations only; no guessed analytic-account match."""
+        project = (
+            (contract.construction_project_id if contract else False)
+            or move.commercial_project_id
+        )
+        if project:
+            project_en = project.with_context(lang="en_US").name or project.name or ""
+            project_ar = project.with_context(lang="ar_001").name or project.name or ""
+            project_reference = (
+                project.reference if project.reference not in ("New", "/") else ""
+            ) or ""
+        else:
+            project_en = move.commercial_project_name or ""
+            project_ar = project_en
+            project_reference = move.commercial_project_number or ""
+
+        price_list = (
+            contract.price_list_id.name
+            if contract and contract.price_list_id else ""
+        )
+        return project_en, project_ar, project_reference, price_list
+
+    @staticmethod
+    def _get_signatory(move):
+        """A manually selected signer is distinct from the actual posting user."""
+        if move.state != "posted":
+            return {"name": "", "title": "", "label": "", "label_ar": ""}
+        signer = move.commercial_signatory_user_id or move.commercial_posted_by_id
+        if not signer:
+            return {"name": "", "title": "", "label": "", "label_ar": ""}
+        authorized = bool(move.commercial_signatory_user_id)
+        title = signer.job_title if "job_title" in signer._fields else ""
+        return {
+            "name": signer.name or "",
+            "title": title or "",
+            "label": "Authorized Signatory" if authorized else "Posted by",
+            "label_ar": "الموقّع المعتمد" if authorized else "تم ترحيل الفاتورة بواسطة",
+        }
+
     @api.model
     def _get_report_values(self, docids, data=None):
         moves = self.env["account.move"].browse(docids).exists()
@@ -170,10 +211,11 @@ class ReportCommercialInvoice(models.AbstractModel):
                 bank.ait_print_acc_number if has_ait and bank.ait_print_acc_number
                 else ("" if self._is_iban(bank_number) else bank_number)
             )
+            # Never silently print a generic company name as the bank beneficiary.
             print_holder = (
                 bank.ait_print_acc_holder
                 if bank and "ait_print_acc_holder" in bank._fields and bank.ait_print_acc_holder
-                else (bank.acc_holder_name if bank and bank.acc_holder_name else move.company_id.name)
+                else (bank.acc_holder_name if bank and bank.acc_holder_name else "")
             )
             print_bank = (
                 bank.ait_print_bank_name
@@ -186,13 +228,24 @@ class ReportCommercialInvoice(models.AbstractModel):
                 else (bank.bank_bic if bank else "")
             )
 
+            project_en, project_ar, project_no, price_list = self._project_labels(
+                move, contract
+            )
+            signature = self._get_signatory(move)
             rows[move.id] = {
                 "date": move.invoice_date or move.date,
                 "reference": move.commercial_reference or "",
                 "invoice_number": move.name if move.name and move.name != "/" else _("Draft"),
                 "recipient": move.partner_id.name or "",
-                "project": move.commercial_project_name or "",
-                "project_no": move.commercial_project_number or "",
+                "recipient_en": move.partner_id.with_context(lang="en_US").name or "",
+                "recipient_ar": move.partner_id.with_context(lang="ar_001").name or "",
+                "project": project_en,
+                "project_ar": project_ar,
+                "project_no": project_no,
+                "price_list": price_list,
+                "project_reference_display": " / ".join(
+                    item for item in (project_no, price_list) if item
+                ),
                 "contract_no": move.contract_code or "",
                 "contract_total": contract_total,
                 "contract_lines": contract_lines,
@@ -217,8 +270,10 @@ class ReportCommercialInvoice(models.AbstractModel):
                 "bank_account": print_account,
                 "bank_iban": bank_number if self._is_iban(bank_number) else "",
                 "bank_swift": print_swift,
-                "signatory_name": move.commercial_signatory_name or "",
-                "signatory_title": move.commercial_signatory_title or "",
+                "signatory_name": signature["name"],
+                "signatory_title": signature["title"],
+                "signatory_label": signature["label"],
+                "signatory_label_ar": signature["label_ar"],
             }
         return {
             "doc_ids": moves.ids,
