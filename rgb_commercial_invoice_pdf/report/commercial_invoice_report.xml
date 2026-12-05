@@ -5,10 +5,10 @@
         <field name="default" eval="False"/>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">12</field>
-        <field name="margin_bottom">12</field>
-        <field name="margin_left">11</field>
-        <field name="margin_right">11</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
         <field name="header_line" eval="False"/>
         <field name="header_spacing">0</field>
         <field name="dpi">96</field>
@@ -21,7 +21,7 @@
         <field name="report_file">rgb_commercial_invoice_pdf.commercial_invoice_document</field>
         <field name="binding_model_id" ref="account.model_account_move"/>
         <field name="binding_type">report</field>
-        <field name="domain" eval="[('move_type', '!=', 'entry')]"/>
+        <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'in_invoice', 'out_refund', 'in_refund'))]"/>
         <field name="paperformat_id" ref="paperformat_commercial_invoice"/>
         <field name="print_report_name">'Commercial Invoice - %s' % (object.name or 'Draft')</field>
     </record>
@@ -30,126 +30,188 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-set="v" t-value="commercial_values[o.id]"/>
-                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
-                <div class="page" style="font-family:DejaVu Sans, sans-serif; font-size:11px; color:#141414; padding:2px 0;">
-                    <style type="text/css">
-                        .enecon-ci td {padding:4px 7px;vertical-align:middle;}
-                        .enecon-ci .ar {direction:rtl;text-align:right;}
-                        .enecon-ci .en {direction:ltr;text-align:left;}
-                        .enecon-ci .num {text-align:right;white-space:nowrap;font-weight:bold;}
-                        .enecon-ci .section {background:#e3e3e3;font-weight:bold;}
-                        .enecon-ci .bordered {border:1px solid #292929;border-collapse:collapse;width:100%;}
-                        .enecon-ci .bordered td {border-bottom:1px solid #d4d4d4;}
-                        .enecon-ci .strong {font-weight:bold;}
-                        .enecon-ci .break {page-break-inside:avoid;}
-                    </style>
-                    <div class="enecon-ci">
-                        <table style="width:100%;border-collapse:collapse; margin-top:5px;">
-                            <tr>
-                                <td class="en" style="width:48%;"> <span t-esc="v['reference']"/> </td>
-                                <td class="ar" style="width:52%;">
-                                    <strong>التاريخ :</strong>
-                                    <span t-field="o.invoice_date" t-options="{'widget':'date', 'format':'dd/MM/yyyy'}"/>
-                                </td>
-                            </tr>
-                        </table>
-                        <table style="width:100%;margin:26px 0 22px;border-collapse:collapse;">
-                            <tr>
-                                <td class="en" style="width:50%;font-size:13px;font-weight:bold;">
-                                    <span t-esc="v['recipient']"/>
-                                </td>
-                                <td class="ar" style="width:50%;font-size:13px;font-weight:bold;">
-                                    <span>الإخوة / </span><span t-esc="v['recipient']"/>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="en">Finance Department</td>
-                                <td class="ar">الإدارة المالية</td>
-                            </tr>
-                        </table>
-                        <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
-                            <tr>
-                                <td class="en strong" style="width:32%;letter-spacing:2px;">INVOICE NO.</td>
-                                <td class="num" style="width:36%;font-size:13px;"><span t-esc="o.name or ''"/></td>
-                                <td class="ar strong" style="width:32%;font-size:13px;">فاتورة رقم</td>
-                            </tr>
-                        </table>
-                        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
-                            <tr><td class="en" style="width:50%;"><strong>Project: </strong><span t-esc="v['project']"/></td>
-                                <td class="ar" style="width:50%;"><strong>المشروع : </strong><span t-esc="v['project']"/></td></tr>
-                            <tr><td class="en"><strong>Project No. / Price List: </strong><span t-esc="v['project_no']"/></td>
-                                <td class="ar"><strong>رقم المشروع / قائمة الأسعار : </strong><span t-esc="v['project_no']"/></td></tr>
-                            <tr><td class="en"><strong>Contract No.: </strong><span t-esc="v['contract_no']"/></td>
-                                <td class="ar"><strong>رقم العقد : </strong><span t-esc="v['contract_no']"/></td></tr>
-                        </table>
-                        <table class="bordered" style="margin-bottom:16px;">
-                            <thead>
-                                <tr class="section">
-                                    <td class="en" style="width:40%;"></td>
-                                    <td class="num" style="width:20%;"><span t-esc="v['money_currency']"/></td>
-                                    <td class="num" style="width:13%;"><span t-esc="v['money_currency']"/></td>
-                                    <td class="ar" style="width:27%;">القيمة</td>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="strong">
-                                    <td class="en">Total Contract Value</td>
-                                    <td class="num"><t t-if="v['contract_total']"><span t-esc="'{:,.3f}'.format(v['contract_total'])"/></t><t t-else="">—</t></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td>
-                                    <td class="ar">القيمة الإجمالية للعقد</td>
-                                </tr>
-                                <tr><td class="en">MOBILIZATION Cost</td><td class="num"><span t-esc="'{:,.3f}'.format(v['contract_mobilization'])"/></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td><td class="ar">قيمة التجهيزات</td></tr>
-                                <tr><td class="en">Construction</td><td class="num"><t t-if="v['contract_total']"><span t-esc="'{:,.3f}'.format(v['contract_construction'])"/></t><t t-else="">—</t></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td><td class="ar">الإنشاءات</td></tr>
-                                <tr><td colspan="4" style="height:13px;border-bottom:0;"></td></tr>
-                                <tr class="strong"><td class="en">Value of Works this Period</td>
-                                    <td class="num"><span t-esc="'{:,.3f}'.format(v['period_total'])"/></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td>
-                                    <td class="ar">قيمة الأعمال المنفذة خلال هذه الفترة</td></tr>
-                                <tr><td class="en">MOBILIZATION</td><td class="num"><span t-esc="'{:,.3f}'.format(v['period_mobilization'])"/></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td><td class="ar">قيمة التجهيزات</td></tr>
-                                <tr><td class="en">Construction</td><td class="num"><span t-esc="'{:,.3f}'.format(v['period_construction'])"/></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td><td class="ar">الإنشاءات</td></tr>
-                                <tr><td colspan="4" style="height:13px;border-bottom:0;"></td></tr>
-                                <tr class="strong"><td class="en">NET AMOUNT TO BE PAID</td>
-                                    <td class="num"><span t-esc="'{:,.3f}'.format(v['period_total'])"/></td>
-                                    <td class="num"><span t-esc="v['money_symbol']"/></td>
-                                    <td class="ar">المبلغ الصافي المستحق الدفع</td></tr>
-                            </tbody>
-                        </table>
-                        <div class="break">
-                            <table class="bordered" style="margin-bottom:0;">
-                                <tr class="section">
-                                    <td class="en" style="width:43%;">NET AMOUNT TO BE PAID IN LYD</td>
-                                    <td class="num" style="width:27%;"><span t-esc="'{:,.3f}'.format(v['amount_lyd'])"/> LYD</td>
-                                    <td class="ar" style="width:30%;">المستحق بالدينار الليبي (<span t-esc="v['lyd_share']"/>%)</td>
-                                </tr>
-                                <tr><td colspan="2" class="en"><span t-esc="v['lyd_words_en']"/></td>
-                                    <td class="ar"><span t-esc="v['lyd_words_ar']"/></td></tr>
-                            </table>
-                            <table class="bordered" style="margin-top:0;">
-                                <tr class="section">
-                                    <td class="en" style="width:43%;">NET AMOUNT TO BE PAID IN USD</td>
-                                    <td class="num" style="width:27%;"><span t-esc="'{:,.2f}'.format(v['amount_usd'])"/> USD</td>
-                                    <td class="ar" style="width:30%;">المستحق بالدولار (<span t-esc="v['usd_share']"/>%)</td>
-                                </tr>
-                                <tr><td colspan="2" class="en"><span t-esc="v['usd_words_en']"/></td>
-                                    <td class="ar"><span t-esc="v['usd_words_ar']"/></td></tr>
+                <div class="article" t-att-data-oe-model="o._name"
+                     t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
+                    <div class="page" style="font-family:'DejaVu Sans', sans-serif; color:#111; font-size:12.4px;">
+                        <style type="text/css">
+                            .ci {font-family:'DejaVu Sans',sans-serif;line-height:1.52;direction:ltr;}
+                            .ci table {table-layout:fixed;width:100%;border-collapse:collapse;direction:ltr;}
+                            .ci td {vertical-align:middle;padding:5px 5px;word-wrap:break-word;}
+                            .ci .en {text-align:left;direction:ltr;}
+                            .ci .ar {text-align:right;direction:rtl;unicode-bidi:embed;}
+                            .ci .amount {text-align:right;direction:ltr;white-space:nowrap;font-weight:600;}
+                            .ci .bold {font-weight:700;}
+                            .ci .thin-border {border:1px solid #222;}
+                            .ci .summary-table {border:1px solid #171717;margin-top:12px;}
+                            .ci .summary-table td {border-top:1px solid #e2e2e2;padding:4px 6px;}
+                            .ci .summary-table thead td {border-top:0;border-bottom:2px solid #202020;font-weight:700;text-align:center;}
+                            .ci .summary-table .total-row td {border-top:1px solid #202020;font-weight:700;}
+                            .ci .summary-table .product-row td {border-top:0;font-weight:400;}
+                            .ci .summary-table .spacer-row td {height:18px;border-top:0;}
+                            .ci .split-table {border:1px solid #202020;margin-top:22px;}
+                            .ci .split-table td {padding:7px 7px;}
+                            .ci .split-heading {background-color:#d9d9d9;font-weight:700;}
+                            .ci .split-words td {min-height:40px;padding:6px 7px;border-bottom:1px solid #171717;font-size:11px;}
+                            .ci .split-gap td {height:16px;border:0;}
+                            .ci .bank-block {margin-top:20px;page-break-inside:avoid;text-align:right;font-size:11.3px;line-height:1.65;}
+                            .ci .signature {margin-top:13px;font-size:12px;font-weight:700;line-height:1.4;}
+                            .ci .no-break {page-break-inside:avoid;}
+                            .ci .section-spacer {height:16px;}
+                            .ci .invoice-heading {font-size:13px;letter-spacing:1.6px;font-weight:700;}
+                            .ci .money-head {background:#f6f6f6;}
+                            .ci .text-small {font-size:9px;}
+                        </style>
+                        <div class="ci">
+                            <table>
+                                <colgroup><col style="width:47%;"/><col style="width:53%;"/></colgroup>
                                 <tr>
-                                    <td class="en" colspan="2"><strong>Exchange Rate: </strong>1 USD = <span t-esc="'{:,.4f}'.format(v['rate'])"/> LYD</td>
-                                    <td class="ar"><strong>سعر الصرف: </strong>١ دولار = <span t-esc="'{:,.4f}'.format(v['rate'])"/> دينار ليبي</td>
+                                    <td class="en"><span t-esc="v['reference']"/></td>
+                                    <td class="ar">
+                                        <strong>التاريخ :</strong>
+                                        <span t-esc="v['date'] and v['date'].strftime('%d/%m/%Y') or ''"/>
+                                        <span class="en" style="display:inline;"> : DATE</span>
+                                    </td>
                                 </tr>
                             </table>
-                        </div>
-                        <div class="break" style="margin-top:16px;text-align:right;line-height:1.65;">
-                            <div><strong>Beneficiary name: </strong><span t-esc="v['bank_holder']"/></div>
-                            <div><strong>IBAN / Account number: </strong><span t-esc="v['bank_iban']"/></div>
-                            <div><strong>Bank name: </strong><span t-esc="v['bank_name']"/></div>
-                            <div><strong>SWIFT: </strong><span t-esc="v['bank_swift']"/></div>
+
+                            <table style="margin-top:42px;margin-bottom:36px;">
+                                <colgroup><col style="width:50%;"/><col style="width:50%;"/></colgroup>
+                                <tr>
+                                    <td class="en bold" style="font-size:12px;"><span t-esc="v['recipient']"/></td>
+                                    <td class="ar bold" style="font-size:12px;"><span>الإخوة / </span><span t-esc="v['recipient']"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="en bold">Finance Dept.</td>
+                                    <td class="ar bold">الإدارة المالية</td>
+                                </tr>
+                            </table>
+
+                            <table style="margin-bottom:26px;">
+                                <colgroup><col style="width:35%;"/><col style="width:30%;"/><col style="width:35%;"/></colgroup>
+                                <tr>
+                                    <td class="en invoice-heading">I N V O I C E  N O.</td>
+                                    <td class="amount" style="text-align:center;font-size:12px;"><span t-esc="v['invoice_number']"/></td>
+                                    <td class="ar invoice-heading">رقــم فــاتــورة</td>
+                                </tr>
+                            </table>
+
+                            <table style="margin-bottom:19px;">
+                                <colgroup><col style="width:50%;"/><col style="width:50%;"/></colgroup>
+                                <tr>
+                                    <td class="en bold">Project : <span t-esc="v['project']"/></td>
+                                    <td class="ar bold">المشروع : <span t-esc="v['project']"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="en">Project No. / Price List : <span t-esc="v['project_no']"/></td>
+                                    <td class="ar">رقم المشروع / قائمة الأسعار : <span t-esc="v['project_no']"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="en">Contract No. : <span t-esc="v['contract_no']"/></td>
+                                    <td class="ar">رقم العقد : <span t-esc="v['contract_no']"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="summary-table">
+                                <colgroup>
+                                    <col style="width:37%;"/>
+                                    <col style="width:18%;"/>
+                                    <col style="width:18%;"/>
+                                    <col style="width:27%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr class="money-head">
+                                        <td class="en"></td>
+                                        <td class="amount">L.D</td>
+                                        <td class="amount">دينار ليبي</td>
+                                        <td class="ar"></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="total-row">
+                                        <td class="en">Total Contract Value</td>
+                                        <td class="amount"><t t-if="v['contract_total'] is not None"><span t-esc="'{:,.3f}'.format(v['contract_total'])"/></t><t t-else="">—</t></td>
+                                        <td class="amount"><t t-if="v['contract_total'] is not None"><span t-esc="'{:,.3f}'.format(v['contract_total'])"/></t><t t-else="">—</t></td>
+                                        <td class="ar">القيمة الإجمالية للعقد</td>
+                                    </tr>
+                                    <tr t-foreach="v['contract_lines']" t-as="line" class="product-row">
+                                        <td class="en"><span t-esc="line['en']"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(line['amount'])"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(line['amount'])"/></td>
+                                        <td class="ar"><span t-esc="line['ar']"/></td>
+                                    </tr>
+                                    <tr class="spacer-row"><td colspan="4"></td></tr>
+                                    <tr class="total-row">
+                                        <td class="en">Value of Works this Period</td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['period_subtotal'])"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['period_subtotal'])"/></td>
+                                        <td class="ar">قيمة الأعمال المنفذة خلال هذه الفترة</td>
+                                    </tr>
+                                    <tr t-foreach="v['period_lines']" t-as="line" class="product-row">
+                                        <td class="en"><span t-esc="line['en']"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(line['amount'])"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(line['amount'])"/></td>
+                                        <td class="ar"><span t-esc="line['ar']"/></td>
+                                    </tr>
+                                    <tr t-if="v['has_taxes']">
+                                        <td class="en">Taxes</td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['tax_total'])"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['tax_total'])"/></td>
+                                        <td class="ar">الضرائب</td>
+                                    </tr>
+                                    <tr class="spacer-row"><td colspan="4"></td></tr>
+                                    <tr class="total-row" style="border-bottom:1px solid #171717;">
+                                        <td class="en">NET AMOUNT TO BE PAID</td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['invoice_total'])"/></td>
+                                        <td class="amount"><span t-esc="'{:,.3f}'.format(v['invoice_total'])"/></td>
+                                        <td class="ar">المبلغ الصافي المستحق الدفع</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <table class="split-table no-break">
+                                <colgroup>
+                                    <col style="width:44%;"/>
+                                    <col style="width:25%;"/>
+                                    <col style="width:31%;"/>
+                                </colgroup>
+                                <tr class="split-heading">
+                                    <td class="en">NET AMOUNT TO BE PAID IN LYD</td>
+                                    <td class="amount"><span t-esc="'{:,.3f}'.format(v['amount_lyd'])"/> LYD</td>
+                                    <td class="ar">المستحق بالدينار الليبي (<span t-esc="'{:.2f}'.format(v['lyd_share'])"/>%)</td>
+                                </tr>
+                                <tr class="split-words">
+                                    <td class="en" colspan="2"><span t-esc="v['lyd_words_en']"/></td>
+                                    <td class="ar"><span t-esc="v['lyd_words_ar']"/></td>
+                                </tr>
+                                <tr class="split-gap"><td colspan="3"></td></tr>
+                                <tr class="split-heading">
+                                    <td class="en">NET AMOUNT TO BE PAID IN USD</td>
+                                    <td class="amount"><span t-esc="'{:,.2f}'.format(v['amount_usd'])"/> USD</td>
+                                    <td class="ar">المستحق بالدولار (<span t-esc="'{:.2f}'.format(v['usd_share'])"/>%)</td>
+                                </tr>
+                                <tr class="split-words">
+                                    <td class="en" colspan="2"><span t-esc="v['usd_words_en']"/></td>
+                                    <td class="ar"><span t-esc="v['usd_words_ar']"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="en" colspan="2">Exchange Rate 1 Dollar = <strong><span t-esc="'{:,.4f}'.format(v['rate'])"/></strong> Libyan Dinars</td>
+                                    <td class="ar">سعر الصرف ١ دولار = <strong><span t-esc="'{:,.4f}'.format(v['rate'])"/></strong> دينار ليبي</td>
+                                </tr>
+                            </table>
+
+                            <div class="bank-block">
+                                <div t-if="v['bank_holder']"><strong>Beneficiary name : </strong><span t-esc="v['bank_holder']"/></div>
+                                <div t-if="v['bank_iban']"><strong>IBAN : </strong><span t-esc="v['bank_iban']"/></div>
+                                <div t-if="v['bank_account']"><strong>Account number : </strong><span t-esc="v['bank_account']"/></div>
+                                <div t-if="v['bank_name']"><strong>Bank name : </strong><span t-esc="v['bank_name']"/></div>
+                                <div t-if="v['bank_swift']"><strong>SWIFT : </strong><span t-esc="v['bank_swift']"/></div>
+                            </div>
+                            <div class="signature" t-if="v['signatory_name'] or v['signatory_title']">
+                                <div class="en"><span t-esc="v['signatory_name']"/></div>
+                                <div class="en"><span t-esc="v['signatory_title']"/></div>
+                            </div>
                         </div>
                     </div>
-                </div>
                 </div>
             </t>
         </t>

@@ -1,6 +1,6 @@
 {
     "name": "ENECON Commercial Invoice PDF",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.3",
     "category": "Accounting",
     "summary": "Bilingual commercial invoice layout based on the approved Excel sample",
     "author": "RGB / ENECON",

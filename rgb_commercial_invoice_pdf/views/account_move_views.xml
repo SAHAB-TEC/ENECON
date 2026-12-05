@@ -1,34 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-  <record id="view_move_form_commercial_invoice" model="ir.ui.view">
-    <field name="name">account.move.form.enecon.commercial.invoice</field>
-    <field name="model">account.move</field>
-    <field name="inherit_id" ref="account.view_move_form"/>
-    <field name="arch" type="xml">
-      <xpath expr="//sheet/notebook" position="inside">
-        <page name="enecon_commercial_invoice" string="Commercial Invoice PDF"
-              invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
-          <group>
-            <group>
-              <field name="commercial_reference"/>
-              <field name="commercial_project_name"/>
-              <field name="commercial_project_number"/>
-              <field name="commercial_contract_value_override"/>\n              <field name="commercial_contract_mobilization"/>
-            </group>
-            <group>
-              <field name="commercial_period_mobilization"/>
-              <field name="commercial_lyd_percentage"/>\n              <field name="commercial_usd_exchange_rate"/>
-              <field name="contract_id" readonly="1"/>
-              <field name="contract_manual_exchange_rate" readonly="1"/>
-            </group>
-          </group>
-          <div class="text-muted">
-            The invoice total and contract total are read from their original records.
-            Enter only the project details and the mobilization amounts needed by this PDF.
-            The remainder is shown as Construction; no accounting entries are changed.
-          </div>
-        </page>
-      </xpath>
-    </field>
-  </record>
+    <record id="view_move_form_commercial_invoice" model="ir.ui.view">
+        <field name="name">account.move.form.enecon.commercial.invoice</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook" position="inside">
+                <page name="enecon_commercial_invoice" string="Commercial Invoice PDF"
+                      invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                    <group>
+                        <group string="Reference and project">
+                            <field name="commercial_reference"/>
+                            <field name="commercial_project_name"/>
+                            <field name="commercial_project_number"/>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="commercial_contract_value_override"/>
+                        </group>
+                        <group string="Settlement">
+                            <field name="commercial_lyd_percentage"/>
+                            <field name="commercial_usd_exchange_rate"/>
+                            <field name="commercial_signatory_name"/>
+                            <field name="commercial_signatory_title"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Contract product rows come from contract lines. Period product rows
+                        come directly from this invoice's lines. No product-specific
+                        mobilization or construction values need to be entered here.
+                        If an invoice has LYD/USD payment currency splits, those percentages\n                        override the percentage entered in this tab.\n                        The commercial report does not change accounting entries.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
 </odoo>

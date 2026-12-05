@@ -19,17 +19,23 @@ class AccountMove(models.Model):
     commercial_contract_mobilization = fields.Monetary(
         string="Contract Mobilization",
         currency_field="currency_id",
-        help="Mobilization part of the total contract. Construction is the remainder.",
+        help="Legacy field. Commercial invoice now reads contract products from contract lines.",
     )
     commercial_period_mobilization = fields.Monetary(
         string="Period Mobilization",
         currency_field="currency_id",
-        help="Mobilization part of this invoice. Construction is the remainder.",
+        help="Legacy field. Commercial invoice now reads invoice product lines directly.",
     )
     commercial_usd_exchange_rate = fields.Float(
         string="Commercial Exchange Rate (LYD / USD)",
         digits=(16, 6),
         help="Optional exact exchange rate printed on this commercial invoice; if empty, company currency rates are used.",
+    )
+    commercial_signatory_name = fields.Char(
+        string="Commercial Invoice Signatory"
+    )
+    commercial_signatory_title = fields.Char(
+        string="Commercial Invoice Signatory Title"
     )
     commercial_lyd_percentage = fields.Float(
         string="Commercial Invoice LYD Share (%)",
